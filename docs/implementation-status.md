@@ -31,3 +31,15 @@
 - `docs/architecture-decisions.md`: دفتر تصمیم‌ها و PoCهای لازم؛ فناوری‌های باز هنوز مصوب یا پیاده‌سازی‌شده محسوب نمی‌شوند.
 
 افزودن این اسناد، پیشرفت مستندسازی و حاکمیت اجراست و به معنی پیاده‌سازی قابلیت‌های عملیاتی جدید نیست. وضعیت کد همچنان مطابق نسخه ۰.۱.۰ و محدودیت‌های بالا است.
+
+
+## بسته اجرایی هماهنگ — شاخه توسعه
+
+در شاخه `feature/integrated-platform-foundation` موارد زیر افزوده شده‌اند:
+- قرارداد اولیه OpenAPI برای هویت، tenant، رجیستری، Agent، metadata، Job، backup/restore، sync، catalog، operations و services.
+- JSON Schema برای event envelope، فرمان Agent، manifest پشتیبان و بسته sync.
+- مدل منطقی tenant-aware و قواعد integrity.
+- backlog هماهنگ نه جریان کاری با معیارهای پذیرش.
+- آزمون‌های baseline برای قراردادها و پوشش ماتریس ردیابی و workflow اجرای آن‌ها در GitHub Actions.
+
+این بسته، foundation قراردادی و آزمون‌پذیر است؛ هنوز backend، identity provider، Agent، adapter، job worker، physical backup، sync engine یا DBMS connector عملیاتی را ایجاد نمی‌کند. اجرای تست‌ها باید پس از اجرای GitHub Actions تأیید شود.
