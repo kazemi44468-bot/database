@@ -1,0 +1,130 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/data-hub/backup-manifest-v1.schema.json",
+  "title": "Backup Manifest v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "backupId",
+    "tenantId",
+    "projectId",
+    "createdAt",
+    "backupKind",
+    "consistency",
+    "artifacts",
+    "manifestDigest",
+    "encryption"
+  ],
+  "properties": {
+    "backupId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenantId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "projectId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "sourceId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "backupKind": {
+      "type": "string",
+      "enum": [
+        "full",
+        "incremental",
+        "logical",
+        "physical",
+        "metadata"
+      ]
+    },
+    "consistency": {
+      "type": "string",
+      "enum": [
+        "crash-consistent",
+        "application-consistent",
+        "transaction-consistent",
+        "metadata-only"
+      ]
+    },
+    "engine": {
+      "type": "string"
+    },
+    "engineVersion": {
+      "type": "string"
+    },
+    "artifacts": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "artifactId",
+          "sizeBytes",
+          "digestAlgorithm",
+          "digest"
+        ],
+        "properties": {
+          "artifactId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sizeBytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "digestAlgorithm": {
+            "type": "string"
+          },
+          "digest": {
+            "type": "string",
+            "minLength": 32
+          },
+          "locationRef": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "manifestDigest": {
+      "type": "string",
+      "minLength": 32
+    },
+    "encryption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "encrypted",
+        "keyReference"
+      ],
+      "properties": {
+        "encrypted": {
+          "type": "boolean"
+        },
+        "keyReference": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "retentionUntil": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "restoreTestedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}
