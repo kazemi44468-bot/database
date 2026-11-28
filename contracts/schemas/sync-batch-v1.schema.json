@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://schemas.example.invalid/data-hub/sync-batch-v1.schema.json",
+  "title": "Offline Sync Batch v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "batchId",
+    "tenantId",
+    "agentId",
+    "streamId",
+    "fromCheckpoint",
+    "toCheckpoint",
+    "createdAt",
+    "events"
+  ],
+  "properties": {
+    "batchId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "tenantId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "agentId": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "streamId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "fromCheckpoint": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "toCheckpoint": {
+      "type": "string",
+      "minLength": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "event-envelope-v1.schema.json"
+      }
+    },
+    "conflictPolicy": {
+      "type": "string",
+      "enum": [
+        "manual",
+        "server-wins",
+        "client-wins",
+        "field-merge",
+        "domain-resolver"
+      ]
+    }
+  }
+}
