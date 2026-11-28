@@ -31,3 +31,15 @@
 - [وضعیت واقعی پیاده‌سازی](docs/implementation-status.md)
 
 ترتیب توسعه تابع وابستگی‌های برنامه اجرایی است. قابلیت‌ها به‌صورت نمایشی یا مستقل از امنیت و زیرساخت مربوط تحویل نهایی نمی‌شوند. فناوری‌های باز تنها پس از PoC و ADR مصوب خواهند شد.
+
+
+## برنامه اجرای یکپارچه
+
+- [ماتریس ردیابی ۵۶ محور و ۳۶ سند](docs/requirements-traceability.md)
+- [برنامه اجرایی کلان](docs/implementation-master-plan.md)
+- [Backlog هماهنگ نه جریان کاری](docs/integrated-delivery-backlog.md)
+- [مدل منطقی هسته](docs/logical-core-model-v1.md)
+- [قرارداد API نسخه ۱](contracts/openapi-v1.yaml)
+- [دفتر تصمیم‌های معماری و PoC](docs/architecture-decisions.md)
+
+قراردادها در شاخه توسعه به‌صورت draft ثبت شده‌اند و تا زمان انتخاب فناوری، ساخت سرویس و عبور از آزمون‌های پذیرش، endpoint عملیاتی تلقی نمی‌شوند.
