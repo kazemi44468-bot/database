@@ -132,19 +132,14 @@
 | local-agent-protocol.md | EPIC-03 | پروتکل امن Agent |
 | multi-tenancy-data-protection.md | EPIC-01 | tenant isolation و حفاظت داده |
 | observability-incident-management.md | EPIC-09 | metrics/logs/traces و incident |
-| offline-sync-conflict.md | EPIC-07 | sync، checkpoint و conflict |
 | operations-sla-support.md | EPIC-09/10 | SLA، پشتیبانی و runbook |
 | product-requirements-use-cases.md | Product | PRD و use case |
-| project-registry-lifecycle.md | EPIC-02 | چرخه عمر پروژه و منابع |
 | rbac-abac-permission-matrix.md | EPIC-01 | ماتریس نقش و مجوز |
 | reference-architecture-diagrams.md | Architecture | نمودارهای مرجع |
 | requirements-traceability-implementation-backlog.md | Delivery Governance | backlog و traceability |
 | sandbox-testing.md | QA/Sandbox | محیط آزمایش ایزوله |
 | security-threat-model-compliance.md | EPIC-01 | threat model و compliance |
 | service-portfolio.md | EPIC-10 | سبد خدمات |
-| technical-data-model-api.md | Core/API | مدل و API |
-| testing-acceptance-operations.md | QA/Release | آزمون و پذیرش |
-| universal-platform-architecture.md | Architecture | معماری مستقل محصول |
 | ux-information-architecture-workflows.md | UX/Workflow | IA و گردش‌کار |
 
 > یادداشت اصلاحی: در فهرست فایل‌های مخزن طرح ۳۶ مسیر یکتا وجود دارد. جدول بالا اسناد را به حوزه‌های اجرایی متصل می‌کند؛ نام‌های تکرارشده در جدول صرفاً به علت نقش مشترک در چند حوزه‌اند و به معنی وجود فایل تکراری نیستند.
