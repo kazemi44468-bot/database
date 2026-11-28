@@ -1,0 +1,360 @@
+openapi: 3.1.0
+info:
+  title: Data Management Hub Control API
+  version: 1.0.0-draft
+  description: >
+    Backend-neutral contract baseline. This document defines intended HTTP
+    interfaces only; it does not claim that a server or endpoint is deployed.
+servers:
+  - url: https://{controlPlane}/api/v1
+    variables:
+      controlPlane:
+        default: control.example.invalid
+security:
+  - bearerAuth: []
+tags:
+  - name: Identity
+  - name: Tenants
+  - name: Registry
+  - name: Agents
+  - name: Metadata
+  - name: Jobs
+  - name: Continuity
+  - name: Synchronization
+  - name: Governance
+  - name: Operations
+  - name: Services
+paths:
+  /session:
+    get:
+      tags: [Identity]
+      operationId: getSession
+      summary: Resolve authenticated principal and active tenant context
+      responses:
+        '200':
+          description: Authenticated session context
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SessionContext' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /tenants:
+    get:
+      tags: [Tenants]
+      operationId: listTenants
+      summary: List tenants visible to the authenticated principal
+      parameters: [{ $ref: '#/components/parameters/Cursor' }, { $ref: '#/components/parameters/Limit' }]
+      responses:
+        '200':
+          description: Tenant page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TenantPage' }
+    post:
+      tags: [Tenants]
+      operationId: createTenant
+      summary: Create a tenant subject to platform policy
+      responses:
+        '201': { description: Tenant created }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /projects:
+    get:
+      tags: [Registry]
+      operationId: listProjects
+      parameters:
+        - { $ref: '#/components/parameters/TenantId' }
+        - { $ref: '#/components/parameters/Cursor' }
+        - { $ref: '#/components/parameters/Limit' }
+      responses:
+        '200':
+          description: Project page
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ProjectPage' }
+    post:
+      tags: [Registry]
+      operationId: createProject
+      parameters: [{ $ref: '#/components/parameters/TenantId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ProjectInput' }
+      responses:
+        '201': { description: Project created }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /projects/{projectId}:
+    parameters: [{ $ref: '#/components/parameters/ProjectId' }, { $ref: '#/components/parameters/TenantId' }]
+    get:
+      tags: [Registry]
+      operationId: getProject
+      responses:
+        '200':
+          description: Project
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Project' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Registry]
+      operationId: updateProject
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content:
+          application/merge-patch+json:
+            schema: { $ref: '#/components/schemas/ProjectInput' }
+      responses:
+        '200': { description: Project updated }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Registry]
+      operationId: archiveProject
+      responses:
+        '202': { description: Lifecycle operation accepted }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /projects/{projectId}/data-sources:
+    parameters: [{ $ref: '#/components/parameters/ProjectId' }, { $ref: '#/components/parameters/TenantId' }]
+    get:
+      tags: [Registry]
+      operationId: listDataSources
+      responses:
+        '200': { description: Data sources }
+    post:
+      tags: [Registry]
+      operationId: registerDataSource
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '202': { description: Registration accepted; no connection success is implied }
+  /agents/enrollments:
+    post:
+      tags: [Agents]
+      operationId: createAgentEnrollment
+      parameters: [{ $ref: '#/components/parameters/TenantId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { description: Single-use enrollment challenge created }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /agents/{agentId}/heartbeat:
+    parameters: [{ $ref: '#/components/parameters/AgentId' }, { $ref: '#/components/parameters/TenantId' }]
+    post:
+      tags: [Agents]
+      operationId: reportAgentHeartbeat
+      responses:
+        '202': { description: Heartbeat accepted }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /agents/{agentId}/commands:
+    parameters: [{ $ref: '#/components/parameters/AgentId' }, { $ref: '#/components/parameters/TenantId' }]
+    get:
+      tags: [Agents]
+      operationId: pollAgentCommands
+      parameters: [{ name: after, in: query, schema: { type: string } }]
+      responses:
+        '200': { description: Signed, scoped commands available to this agent }
+  /metadata/discovery:
+    post:
+      tags: [Metadata]
+      operationId: requestMetadataDiscovery
+      parameters: [{ $ref: '#/components/parameters/TenantId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '202': { description: Discovery job accepted }
+  /jobs/{jobId}:
+    parameters: [{ $ref: '#/components/parameters/JobId' }, { $ref: '#/components/parameters/TenantId' }]
+    get:
+      tags: [Jobs]
+      operationId: getJob
+      responses:
+        '200':
+          description: Durable job state
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Job' }
+    delete:
+      tags: [Jobs]
+      operationId: cancelJob
+      responses:
+        '202': { description: Cancellation requested }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /backups:
+    get:
+      tags: [Continuity]
+      operationId: listBackups
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      responses:
+        '200': { description: Backup inventory }
+    post:
+      tags: [Continuity]
+      operationId: createBackup
+      parameters: [{ $ref: '#/components/parameters/TenantId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '202': { description: Backup job accepted }
+  /backups/{backupId}/restore:
+    post:
+      tags: [Continuity]
+      operationId: restoreBackup
+      parameters:
+        - { name: backupId, in: path, required: true, schema: { type: string, format: uuid } }
+        - { $ref: '#/components/parameters/TenantId' }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      responses:
+        '202': { description: Restore job accepted after policy and approval checks }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /sync/ingest:
+    post:
+      tags: [Synchronization]
+      operationId: ingestSyncBatch
+      parameters: [{ $ref: '#/components/parameters/TenantId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '202': { description: Batch accepted for idempotent processing }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /sync/conflicts:
+    get:
+      tags: [Synchronization]
+      operationId: listSyncConflicts
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      responses:
+        '200': { description: Conflicts requiring policy or human resolution }
+  /catalog/assets:
+    get:
+      tags: [Governance]
+      operationId: listCatalogAssets
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      responses:
+        '200': { description: Governed data assets }
+    post:
+      tags: [Governance]
+      operationId: registerCatalogAsset
+      parameters: [{ $ref: '#/components/parameters/TenantId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '201': { description: Asset registered }
+  /catalog/quality-runs:
+    post:
+      tags: [Governance]
+      operationId: runQualityRules
+      parameters: [{ $ref: '#/components/parameters/TenantId' }, { $ref: '#/components/parameters/IdempotencyKey' }]
+      responses:
+        '202': { description: Quality evaluation job accepted }
+  /operations/health:
+    get:
+      tags: [Operations]
+      security: []
+      operationId: getLiveness
+      responses:
+        '200': { description: Liveness only; must not expose tenant or secret data }
+  /operations/incidents:
+    get:
+      tags: [Operations]
+      operationId: listIncidents
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      responses:
+        '200': { description: Authorized incident records }
+  /services:
+    get:
+      tags: [Services]
+      operationId: listServices
+      parameters: [{ $ref: '#/components/parameters/TenantId' }]
+      responses:
+        '200': { description: Service portfolio visible to the tenant }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TenantId:
+      name: X-Tenant-Context
+      in: header
+      required: true
+      schema: { type: string, format: uuid }
+      description: Requested context only; server must authorize membership and must never trust this header by itself.
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    AgentId:
+      name: agentId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    JobId:
+      name: jobId
+      in: path
+      required: true
+      schema: { type: string, format: uuid }
+    Cursor:
+      name: cursor
+      in: query
+      schema: { type: string }
+    Limit:
+      name: limit
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 200, default: 50 }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      schema: { type: string, minLength: 16, maxLength: 128 }
+  responses:
+    Unauthorized:
+      description: Authentication required or session invalid
+    Forbidden:
+      description: Authenticated principal lacks the required permission
+    NotFound:
+      description: Resource not found in the authorized tenant scope
+    Conflict:
+      description: State, version, or idempotency conflict
+  schemas:
+    SessionContext:
+      type: object
+      required: [principalId, activeTenantId, permissions]
+      properties:
+        principalId: { type: string, format: uuid }
+        activeTenantId: { type: string, format: uuid }
+        permissions: { type: array, items: { type: string } }
+    Tenant:
+      type: object
+      required: [id, name, status]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string, minLength: 1, maxLength: 160 }
+        status: { type: string, enum: [active, suspended, archived] }
+    TenantPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Tenant' } }
+        nextCursor: { type: [string, 'null'] }
+    ProjectInput:
+      type: object
+      required: [name, code]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        code: { type: string, minLength: 1, maxLength: 80 }
+        organizationIds: { type: array, uniqueItems: true, items: { type: string, format: uuid } }
+        lifecycleState: { type: string, enum: [provisioning, active, suspended, archived] }
+    Project:
+      allOf:
+        - $ref: '#/components/schemas/ProjectInput'
+        - type: object
+          required: [id, tenantId, version]
+          properties:
+            id: { type: string, format: uuid }
+            tenantId: { type: string, format: uuid }
+            version: { type: integer, minimum: 1 }
+    ProjectPage:
+      type: object
+      required: [items]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Project' } }
+        nextCursor: { type: [string, 'null'] }
+    Job:
+      type: object
+      required: [id, tenantId, type, state, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string, format: uuid }
+        type: { type: string }
+        state: { type: string, enum: [queued, running, waiting_approval, succeeded, failed, cancelled, retrying] }
+        createdAt: { type: string, format: date-time }
+        correlationId: { type: string, format: uuid }
+        errorCode: { type: [string, 'null'] }
