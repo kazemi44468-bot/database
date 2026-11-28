@@ -21,3 +21,13 @@
 ۱. PoC و ADR برای Control API و Local Agent. ۲. احراز هویت و جداسازی tenant سمت سرور. ۳. قرارداد Agent و اتصال SQLite و MySQL/MariaDB. ۴. کشف metadata و migration plan. ۵. Job، backup فیزیکی و restore drill. ۶. Outbox/Inbox و conflict resolution. ۷. کاتالوگ کیفیت، lineage، پایش و افزونه.
 
 مرجع نیازمندی‌ها: مخزن kazemi44468-bot/tarhha، مسیر docs/database-management/.
+
+
+## اسناد جدید کنترل اجرا
+
+در نسخه برنامه‌ریزی ۱.۰، سه سند اجرایی به مخزن افزوده شده است:
+- `docs/requirements-traceability.md`: نگاشت همه ۵۶ محور صفحه مادر و ۳۶ سند تخصصی طرح به Epic، خروجی و آزمون پذیرش.
+- `docs/implementation-master-plan.md`: معماری هدف، دروازه‌های کیفیت، ترتیب وابستگی‌محور و مراحل تحویل یکپارچه.
+- `docs/architecture-decisions.md`: دفتر تصمیم‌ها و PoCهای لازم؛ فناوری‌های باز هنوز مصوب یا پیاده‌سازی‌شده محسوب نمی‌شوند.
+
+افزودن این اسناد، پیشرفت مستندسازی و حاکمیت اجراست و به معنی پیاده‌سازی قابلیت‌های عملیاتی جدید نیست. وضعیت کد همچنان مطابق نسخه ۰.۱.۰ و محدودیت‌های بالا است.
